@@ -18,24 +18,24 @@ app.Run();
 public sealed class SalesForecastService
 {
     private readonly MLContext _ml = new(seed: 42);
-    private readonly SalesData[] _history;
+    private readonly HistoryPoint[] _history;
 
     public SalesForecastService(string dataPath)
     {
         _history = File.ReadLines(dataPath).Skip(1)
             .Where(line => !string.IsNullOrWhiteSpace(line))
             .Select(line => line.Split(','))
-            .Select(parts => new SalesData
-            {
-                Month = DateOnly.Parse(parts[0]),
-                Sales = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)
-            }).ToArray();
+            .Select(parts => new HistoryPoint(
+                DateOnly.Parse(parts[0]),
+                float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)))
+            .ToArray();
         if (_history.Length < 12) throw new InvalidOperationException("At least 12 monthly sales rows are required.");
     }
 
     public ForecastResponse GetForecast(int horizon)
     {
-        var view = _ml.Data.LoadFromEnumerable(_history);
+        var modelRows = _history.Select(point => new SalesData { Sales = point.Sales });
+        var view = _ml.Data.LoadFromEnumerable(modelRows);
         var pipeline = _ml.Forecasting.ForecastBySsa(
             outputColumnName: nameof(ForecastOutput.ForecastedSales),
             inputColumnName: nameof(SalesData.Sales),
@@ -62,7 +62,8 @@ public sealed class SalesForecastService
     }
 }
 
-public sealed class SalesData { public DateOnly Month { get; set; } public float Sales { get; set; } }
+public sealed record HistoryPoint(DateOnly Month, float Sales);
+public sealed class SalesData { public float Sales { get; set; } }
 public sealed class ForecastOutput
 {
     [VectorType] public float[] ForecastedSales { get; set; } = [];
