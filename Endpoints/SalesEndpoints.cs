@@ -18,6 +18,19 @@ public static class SalesEndpoints
             if (!double.IsFinite(request.Sales) || request.Sales < 0 || request.Sales > float.MaxValue)
                 return Results.BadRequest(new { error = "Sales must be a non-negative number." });
 
+            var existing = repository.GetAll();
+            var monthAlreadyExists = existing.Any(point => point.Month == month);
+            var touchesExistingSeries = existing.Length == 0 || monthAlreadyExists ||
+                existing.Any(point => point.Month.AddMonths(1) == month || month.AddMonths(1) == point.Month);
+            if (!touchesExistingSeries)
+            {
+                var missingMonth = GetFirstMissingMonth(existing);
+                return Results.BadRequest(new
+                {
+                    error = $"Add monthly records without gaps. The next missing month is {missingMonth:yyyy-MM}."
+                });
+            }
+
             repository.Upsert(new HistoryPoint(month, (float)request.Sales));
             return Results.Ok(new { message = "Sales entry saved." });
         });
@@ -36,5 +49,17 @@ public static class SalesEndpoints
         });
         app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
         return app;
+    }
+
+    private static DateOnly GetFirstMissingMonth(HistoryPoint[] existing)
+    {
+        var ordered = existing.OrderBy(point => point.Month).ToArray();
+        for (var index = 1; index < ordered.Length; index++)
+        {
+            var next = ordered[index - 1].Month.AddMonths(1);
+            if (next < ordered[index].Month)
+                return next;
+        }
+        return ordered[^1].Month.AddMonths(1);
     }
 }

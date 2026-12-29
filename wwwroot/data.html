@@ -23,7 +23,7 @@
     </form>
     <p id="status" class="status">Loading saved records…</p>
     <div class="table-wrap"><table><thead><tr><th>Month</th><th>Sales</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div>
-    <p class="help">The first run loads the included 24-month sample into SQLite. Your entries are saved locally in <code>Data/sales-forecast.db</code>. Forecasting uses consecutive months; deleting a month creates a gap until that month is entered again.</p>
+    <p class="help">The first run loads the included 24-month sample into SQLite. Your entries are saved locally in <code>Data/sales-forecast.db</code>. The month field defaults to the earliest missing month so the forecast series can stay continuous.</p>
   </section>
 </main>
 <script>
@@ -34,13 +34,33 @@ async function jsonResponse(response) {
   if (!response.ok) throw new Error(data.error || `API returned ${response.status}`);
   return data;
 }
+function nextMonth(month) {
+  const [year, monthNumber] = month.slice(0, 7).split('-').map(Number);
+  const date = new Date(year, monthNumber, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+function suggestedMonth(rows) {
+  if (!rows.length) {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  }
+  for (let index = 1; index < rows.length; index++) {
+    const expected = nextMonth(rows[index - 1].month);
+    if (expected < rows[index].month.slice(0, 7)) return expected;
+  }
+  return nextMonth(rows.at(-1).month);
+}
 function renderRows(rows) {
   const body = document.querySelector('#salesRows');
   if (!rows.length) { body.innerHTML = '<tr><td colspan="3" class="empty">No monthly sales saved yet.</td></tr>'; return; }
   body.innerHTML = rows.map(row => `<tr><td>${row.month}</td><td>${amount(row.sales)}</td><td><button class="danger" type="button" data-month="${row.month}" aria-label="Delete ${row.month}">Delete</button></td></tr>`).join('');
 }
 async function loadRows() {
-  try { renderRows(await jsonResponse(await fetch('/api/sales'))); }
+  try {
+    const rows = await jsonResponse(await fetch('/api/sales'));
+    renderRows(rows);
+    document.querySelector('#entryMonth').value = suggestedMonth(rows);
+  }
   catch (error) { const status = document.querySelector('#status'); status.className = 'status error'; status.textContent = error.message; }
 }
 document.querySelector('#entryForm').addEventListener('submit', async event => {
@@ -64,8 +84,6 @@ document.querySelector('#salesRows').addEventListener('click', async event => {
   try { await jsonResponse(await fetch('/api/sales/' + button.dataset.month, { method: 'DELETE' })); await loadRows(); }
   catch (error) { status.className = 'status error'; status.textContent = error.message; }
 });
-const today = new Date();
-document.querySelector('#entryMonth').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 loadRows();
 </script>
 </body>

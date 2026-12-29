@@ -20,7 +20,10 @@ public sealed class SalesForecastService
         for (var i = 1; i < history.Length; i++)
         {
             if (history[i].Month != history[i - 1].Month.AddMonths(1))
-                throw new ArgumentException("Sales records must cover consecutive months with no gaps.");
+            {
+                var missingMonth = history[i - 1].Month.AddMonths(1);
+                throw new ArgumentException($"Monthly sales are missing for {missingMonth:yyyy-MM}. Add the missing months to continue the forecast.");
+            }
         }
 
         var modelRows = history.Select(point => new SalesData { Sales = point.Sales });
