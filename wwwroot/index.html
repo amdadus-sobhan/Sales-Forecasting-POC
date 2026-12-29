@@ -121,7 +121,7 @@ function renderStats(data) {
     <div class="stat"><label>Next month estimate</label><strong>${amount(next.sales)}</strong></div>
     <div class="stat"><label>Forecast period total</label><strong>${amount(total)}</strong></div>
     <div class="stat"><label>Change vs last month</label><strong>${change >= 0 ? '+' : ''}${change.toFixed(1)}%</strong></div>`;
-  document.querySelector('#forecastRows').innerHTML = d.forecast.map(point =>
+  document.querySelector('#forecastRows').innerHTML = data.forecast.map(point =>
     `<tr><td>${point.month}</td><td>${amount(point.sales)}</td><td>${amount(point.lowerBound)} – ${amount(point.upperBound)}</td></tr>`).join('');
 }
 
