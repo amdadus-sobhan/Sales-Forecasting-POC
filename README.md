@@ -15,9 +15,11 @@ Open the URL printed by `dotnet run` (the included Visual Studio profile uses `h
 
 ## Enter sales data
 
-Use the **Monthly sales data** form to save a month and its sales amount. Saving a month that already exists updates that month's value. Entries are stored in `Data/sales-forecast.db`; use the row Delete action or Clear all records to remove data.
+Use the **Monthly sales data** form to save a month and its sales amount. New months are added while existing months remain. Saving a month that already exists updates that month's value. Entries are stored in `Data/sales-forecast.db`; individual rows can be removed with Delete.
 
-Forecasting requires at least 12 consecutive monthly records with no gaps. Choose a 3, 6, or 12 month horizon. The app shows sample-free state until you enter enough history.
+On first launch, the app adds the 24 fictional months in `Data/monthly-sales.csv` to the database. Existing months are never replaced during seeding; missing sample months are added only once. The seed marker prevents sample rows from being re-added after a user deletes one.
+
+Forecasting requires at least 12 consecutive monthly records with no gaps. Choose a 3, 6, or 12 month horizon.
 
 The database is ignored by Git so sales data is not committed to the repository. Keep client data out of public repositories. This local SQLite setup is for the POC; a hosted deployment needs persistent storage or a managed database so saved entries survive restarts and redeploys.
 

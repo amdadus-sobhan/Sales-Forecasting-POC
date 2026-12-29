@@ -29,11 +29,6 @@ public static class SalesEndpoints
             repository.Delete(parsedMonth);
             return Results.NoContent();
         });
-        app.MapDelete("/api/sales", (SalesRepository repository) =>
-        {
-            repository.Clear();
-            return Results.NoContent();
-        });
         app.MapGet("/api/forecast", (int? horizon, SalesForecastService service) =>
         {
             try { return Results.Ok(service.GetForecast(Math.Clamp(horizon ?? 6, 1, 12))); }

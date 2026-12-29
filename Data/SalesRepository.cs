@@ -8,7 +8,7 @@ public sealed class SalesRepository
 {
     private readonly string _connectionString;
 
-    public SalesRepository(string databasePath)
+    public SalesRepository(string databasePath, string sampleDataPath)
     {
         _connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
         using var connection = Open();
@@ -18,8 +18,13 @@ public sealed class SalesRepository
                 Month TEXT PRIMARY KEY,
                 Sales REAL NOT NULL CHECK (Sales >= 0)
             );
+            CREATE TABLE IF NOT EXISTS AppMetadata (
+                Key TEXT PRIMARY KEY,
+                Value TEXT NOT NULL
+            );
             """;
         command.ExecuteNonQuery();
+        SeedFromCsvOnce(sampleDataPath);
     }
 
     public HistoryPoint[] GetAll()
@@ -60,18 +65,45 @@ public sealed class SalesRepository
         command.ExecuteNonQuery();
     }
 
-    public void Clear()
-    {
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM MonthlySales;";
-        command.ExecuteNonQuery();
-    }
-
     private SqliteConnection Open()
     {
         var connection = new SqliteConnection(_connectionString);
         connection.Open();
         return connection;
+    }
+
+    private void SeedFromCsvOnce(string sampleDataPath)
+    {
+        if (!File.Exists(sampleDataPath))
+            return;
+
+        using var connection = Open();
+        using var checkCommand = connection.CreateCommand();
+        checkCommand.CommandText = "SELECT Value FROM AppMetadata WHERE Key = 'SampleDataV1';";
+        if (checkCommand.ExecuteScalar() is not null)
+            return;
+
+        using var transaction = connection.BeginTransaction();
+        foreach (var line in File.ReadLines(sampleDataPath).Skip(1).Where(line => !string.IsNullOrWhiteSpace(line)))
+        {
+            var parts = line.Split(',', StringSplitOptions.TrimEntries);
+            if (parts.Length != 2 ||
+                !DateOnly.TryParse(parts[0], CultureInfo.InvariantCulture, DateTimeStyles.None, out var month) ||
+                !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var sales) ||
+                !float.IsFinite(sales) || sales < 0)
+                throw new InvalidDataException($"Invalid sample sales CSV row: '{line}'.");
+
+            using var insertCommand = connection.CreateCommand();
+            insertCommand.Transaction = transaction;
+            insertCommand.CommandText = "INSERT OR IGNORE INTO MonthlySales (Month, Sales) VALUES ($month, $sales);";
+            insertCommand.Parameters.AddWithValue("$month", month.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            insertCommand.Parameters.AddWithValue("$sales", sales);
+            insertCommand.ExecuteNonQuery();
+        }
+        using var markerCommand = connection.CreateCommand();
+        markerCommand.Transaction = transaction;
+        markerCommand.CommandText = "INSERT INTO AppMetadata (Key, Value) VALUES ('SampleDataV1', 'Loaded');";
+        markerCommand.ExecuteNonQuery();
+        transaction.Commit();
     }
 }

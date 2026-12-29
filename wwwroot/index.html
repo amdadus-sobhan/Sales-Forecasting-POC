@@ -10,7 +10,7 @@
 <body><main class="shell">
   <header><div><div class="eyebrow">ML.NET · Proof of concept</div><h1>Monthly sales forecast</h1></div><span class="badge">SQLite database</span></header>
   <section class="card">
-    <div class="toolbar"><div><h2>Monthly sales data</h2><p>Add one record per month. Saving the same month updates its value.</p></div><button id="clearEntries" class="secondary" type="button">Clear all records</button></div>
+    <div class="toolbar"><div><h2>Monthly sales data</h2><p>Add new months without removing existing records. Saving an existing month updates that month.</p></div></div>
     <form id="entryForm" class="entry-form">
       <label>Month<input id="entryMonth" type="month" required></label>
       <label>Sales amount<input id="entrySales" type="number" min="0" step="any" placeholder="e.g. 12500" required></label>
@@ -36,6 +36,5 @@ function draw(data){const box=canvas.getBoundingClientRect(),dpr=window.devicePi
 function renderStats(d){const last=d.history.at(-1),next=d.forecast[0],sum=d.forecast.reduce((s,x)=>s+x.sales,0),change=(next.sales/last.sales-1)*100;document.querySelector('#stats').innerHTML=`<div class="stat"><label>Next month estimate</label><strong>${amount(next.sales)}</strong></div><div class="stat"><label>Forecast period total</label><strong>${amount(sum)}</strong></div><div class="stat"><label>Change vs last month</label><strong>${change>=0?'+':''}${change.toFixed(1)}%</strong></div>`}
 document.querySelector('#entryForm').addEventListener('submit',async event=>{event.preventDefault();const status=document.querySelector('#dataStatus');try{await jsonResponse(await fetch('/api/sales',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({month:document.querySelector('#entryMonth').value,sales:Number(document.querySelector('#entrySales').value)})}));status.textContent='Monthly sales saved to SQLite.';document.querySelector('#entrySales').value='';await refresh()}catch(e){status.className='data-status error';status.textContent=e.message}});
 document.querySelector('#salesRows').addEventListener('click',async event=>{const button=event.target.closest('[data-month]');if(!button)return;try{await jsonResponse(await fetch('/api/sales/'+button.dataset.month,{method:'DELETE'}));await refresh()}catch(e){document.querySelector('#status').textContent=e.message}});
-document.querySelector('#clearEntries').addEventListener('click',async()=>{if(!confirm('Delete all saved monthly sales?'))return;try{await jsonResponse(await fetch('/api/sales',{method:'DELETE'}));await refresh()}catch(e){document.querySelector('#status').textContent=e.message}});
 document.querySelector('#horizon').addEventListener('change',refresh);window.addEventListener('resize',()=>{if(currentForecast)draw(currentForecast)});const today=new Date();document.querySelector('#entryMonth').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;refresh();
 </script></body></html>
