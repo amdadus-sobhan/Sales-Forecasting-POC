@@ -15,7 +15,7 @@ Open the URL printed by `dotnet run` (the included Visual Studio profile uses `h
 
 ## Enter sales data
 
-The landing page (`/`) is the forecast dashboard. Use **Manage sales data** to open `/data.html`, where you can add, update, and delete monthly entries. New months are added while existing months remain. Saving a month that already exists updates that month's value. Entries are stored in `Data/sales-forecast.db`.
+The landing page (`/`) is the forecast dashboard. It shows the last 12, 24, or 60 months on the chart while the model uses all saved history. Use **Manage sales data** to open `/data.html`, where you can add, update, and delete monthly entries. New months are added while existing months remain. Saving a month that already exists updates that month's value. Entries are stored in `Data/sales-forecast.db`.
 
 On first launch, the app adds the 24 fictional months in `Data/monthly-sales.csv` to the database. Existing months are never replaced during seeding; missing sample months are added only once. The seed marker prevents sample rows from being re-added after a user deletes one.
 
