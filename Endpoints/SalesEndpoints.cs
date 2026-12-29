@@ -34,6 +34,18 @@ public static class SalesEndpoints
             repository.Upsert(new HistoryPoint(month, (float)request.Sales));
             return Results.Ok(new { message = "Sales entry saved." });
         });
+        app.MapPut("/api/sales/{month}", (string month, SalesUpdateRequest request, SalesRepository repository) =>
+        {
+            var dateValue = month.Length == 7 ? month + "-01" : month;
+            if (!DateOnly.TryParseExact(dateValue, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var parsedMonth))
+                return Results.BadRequest(new { error = "Month must use yyyy-MM format." });
+            if (!double.IsFinite(request.Sales) || request.Sales < 0 || request.Sales > float.MaxValue)
+                return Results.BadRequest(new { error = "Sales must be a non-negative number." });
+            if (!repository.UpdateSales(parsedMonth, (float)request.Sales))
+                return Results.NotFound(new { error = "That monthly sales record no longer exists." });
+            return Results.Ok(new { message = "Monthly sales updated." });
+        });
         app.MapDelete("/api/sales/{month}", (string month, SalesRepository repository) =>
         {
             var dateValue = month.Length == 7 ? month + "-01" : month;

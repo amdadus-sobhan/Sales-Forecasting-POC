@@ -56,6 +56,16 @@ public sealed class SalesRepository
         command.ExecuteNonQuery();
     }
 
+    public bool UpdateSales(DateOnly month, float sales)
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE MonthlySales SET Sales = $sales WHERE Month = $month;";
+        command.Parameters.AddWithValue("$month", month.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("$sales", sales);
+        return command.ExecuteNonQuery() > 0;
+    }
+
     public void Delete(DateOnly month)
     {
         using var connection = Open();

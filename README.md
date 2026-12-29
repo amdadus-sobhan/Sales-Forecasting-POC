@@ -19,7 +19,7 @@ The landing page (`/`) is the forecast dashboard. Use **Manage sales data** to o
 
 On first launch, the app adds the 24 fictional months in `Data/monthly-sales.csv` to the database. Existing months are never replaced during seeding; missing sample months are added only once. The seed marker prevents sample rows from being re-added after a user deletes one.
 
-Forecasting requires at least 12 consecutive monthly records with no gaps. Choose a 3, 6, or 12 month horizon.
+Forecasting requires at least 12 consecutive monthly records with no gaps. Use the dashboard range slider to choose a forecast horizon from 1 to 12 months.
 
 The database is ignored by Git so sales data is not committed to the repository. Keep client data out of public repositories. This local SQLite setup is for the POC; a hosted deployment needs persistent storage or a managed database so saved entries survive restarts and redeploys.
 
