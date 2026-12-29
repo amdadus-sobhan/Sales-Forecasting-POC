@@ -56,7 +56,7 @@ function renderRows(rows) {
   currentRows = rows;
   const body = document.querySelector('#salesRows');
   if (!rows.length) { body.innerHTML = '<tr><td colspan="3" class="empty">No monthly sales saved yet.</td></tr>'; return; }
-  body.innerHTML = rows.map(row => `<tr><td>${row.month}</td><td>${amount(row.sales)}</td><td><div class="row-actions"><button class="secondary" type="button" data-edit-month="${row.month}" aria-label="Edit ${row.month}">Edit</button><button class="danger" type="button" data-delete-month="${row.month}" aria-label="Delete ${row.month}">Delete</button></div></td></tr>`).join('');
+  body.innerHTML = [...rows].reverse().map(row => `<tr><td>${row.month}</td><td>${amount(row.sales)}</td><td><div class="row-actions"><button class="secondary" type="button" data-edit-month="${row.month}" aria-label="Edit ${row.month}">Edit</button><button class="danger" type="button" data-delete-month="${row.month}" aria-label="Delete ${row.month}">Delete</button></div></td></tr>`).join('');
 }
 async function loadRows() {
   try {
