@@ -4,7 +4,7 @@ A small ASP.NET Core app with a SQLite database for monthly sales entry and an M
 
 ## Run locally
 
-Requires the .NET 9 SDK.
+Requires the .NET 10 SDK.
 
 ```powershell
 dotnet restore
@@ -21,7 +21,13 @@ On first launch, the app adds the 24 fictional months in `Data/monthly-sales.csv
 
 Forecasting requires at least 12 consecutive monthly records with no gaps. Use the dashboard range slider to choose a forecast horizon from 1 to 12 months.
 
-The database is ignored by Git so sales data is not committed to the repository. Keep client data out of public repositories. This local SQLite setup is for the POC; a hosted deployment needs persistent storage or a managed database so saved entries survive restarts and redeploys.
+The database is ignored by Git so sales data is not committed to the repository. Keep client data out of public repositories. In Production, the app stores SQLite under `$HOME/sales-data` by default; set `SALES_DATA_DIRECTORY` to override it. On Azure App Service, `$HOME` maps to persistent app storage.
+
+## Publish for a client demo
+
+In Visual Studio, right-click the project and choose **Publish** → **Azure** → **Azure App Service**. Create a Web App with the **.NET 10** runtime and **Free (F1)** plan, then publish. The app uses the App Service home directory for SQLite so entries survive app restarts. F1 is for demo/testing use and has limited shared CPU; it has no production SLA.
+
+For a Render free Docker demo, the app can run from the included `Dockerfile`, but Render's free filesystem is ephemeral. SQLite entries can disappear after idle spin-down, restart, or redeploy, so don't use that option when the client needs saved data to persist.
 
 ## Project layout
 
