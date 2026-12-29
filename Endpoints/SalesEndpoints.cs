@@ -36,7 +36,8 @@ public static class SalesEndpoints
         });
         app.MapDelete("/api/sales/{month}", (string month, SalesRepository repository) =>
         {
-            if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+            var dateValue = month.Length == 7 ? month + "-01" : month;
+            if (!DateOnly.TryParseExact(dateValue, "yyyy-MM-dd", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out var parsedMonth))
                 return Results.BadRequest(new { error = "Month must use yyyy-MM format." });
             repository.Delete(parsedMonth);
