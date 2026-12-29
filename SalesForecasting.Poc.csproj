@@ -9,4 +9,7 @@
     <PackageReference Include="Microsoft.ML.TimeSeries" Version="5.0.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.20" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Data/monthly-sales.csv" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
