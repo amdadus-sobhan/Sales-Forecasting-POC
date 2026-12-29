@@ -15,7 +15,7 @@ Open the URL printed by `dotnet run` (the included Visual Studio profile uses `h
 
 ## Enter sales data
 
-Use the **Monthly sales data** form to save a month and its sales amount. New months are added while existing months remain. Saving a month that already exists updates that month's value. Entries are stored in `Data/sales-forecast.db`; individual rows can be removed with Delete.
+The landing page (`/`) is the forecast dashboard. Use **Manage sales data** to open `/data.html`, where you can add, update, and delete monthly entries. New months are added while existing months remain. Saving a month that already exists updates that month's value. Entries are stored in `Data/sales-forecast.db`.
 
 On first launch, the app adds the 24 fictional months in `Data/monthly-sales.csv` to the database. Existing months are never replaced during seeding; missing sample months are added only once. The seed marker prevents sample rows from being re-added after a user deletes one.
 
@@ -30,7 +30,8 @@ The database is ignored by Git so sales data is not committed to the repository.
 - `Data/` — SQLite repository
 - `Services/` — ML.NET forecasting service
 - `Models/` — input and response types
-- `wwwroot/` — browser dashboard
+- `wwwroot/index.html` — landing page forecast dashboard
+- `wwwroot/data.html` — separate sales entry and delete page
 
 ## Forecast notes
 
