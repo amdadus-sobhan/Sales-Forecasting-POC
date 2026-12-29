@@ -7,5 +7,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.ML" Version="5.0.1" />
     <PackageReference Include="Microsoft.ML.TimeSeries" Version="5.0.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.20" />
   </ItemGroup>
 </Project>
